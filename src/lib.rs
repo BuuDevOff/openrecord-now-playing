@@ -17,14 +17,16 @@ pub mod view;
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::rc::Rc;
+use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
 use openrecord_plugin_kit::protocol::Playing;
 use openrecord_plugin_kit::sdk::{Event, PluginSession, SdkError};
 
 use crate::cover::Cover;
+use crate::face::Texts;
 use crate::settings::Settings;
-use crate::text::Writer;
+use crate::text::{Style, Writer};
 use crate::view::{Told, View};
 
 /// The same as in `plugin.json`: OpenRecord checks.
@@ -35,7 +37,7 @@ pub const PLUGIN_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub fn run<R: Read, W: Write>(input: R, output: W) -> Result<(), SdkError> {
     let mut session = PluginSession::connect(input, output, PLUGIN_ID, PLUGIN_VERSION)?;
     session.offer_settings(settings::offered())?;
-    let mut writer = Writer::new();
+    let mut desk = Desk::new();
     let mut told: Option<Told> = None;
     // The last track, kept when nothing plays any more: its cover is not sent
     // again if it comes back.
@@ -61,9 +63,14 @@ pub fn run<R: Read, W: Write>(input: R, output: W) -> Result<(), SdkError> {
             }
             Event::Draw(asked) => {
                 clock.set(asked.time_us);
+                let Some(writer) = desk.writer(told.as_ref()) else {
+                    // What was shown stays until the fonts are there.
+                    session.no_frame(asked)?;
+                    continue;
+                };
                 let first = || new_view(Settings::default(), told.as_ref(), &clock);
                 let view = views.entry(asked.picture).or_insert_with(first);
-                if view.draw(asked.time_us, &mut writer).is_empty() {
+                if view.draw(asked.time_us, writer).is_empty() {
                     session.no_frame(asked)?;
                 } else {
                     session.frame(asked, view.size.0, view.size.1, &view.rgba)?;
@@ -72,6 +79,63 @@ pub fn run<R: Read, W: Write>(input: R, output: W) -> Result<(), SdkError> {
             Event::Shutdown | Event::Closed => return Ok(()),
             _ => {}
         }
+    }
+}
+
+/// Where the writer is: here, or looking for fonts on a thread of its own. The
+/// first text of a script Inter does not have may take a second, and OpenRecord
+/// stops a plugin that says nothing for two.
+struct Desk {
+    here: Option<Writer>,
+    away: Option<JoinHandle<Writer>>,
+    /// The texts the fonts were last looked for.
+    ready: Option<Texts>,
+}
+
+impl Desk {
+    fn new() -> Self {
+        Self {
+            here: Some(Writer::new()),
+            away: None,
+            ready: None,
+        }
+    }
+
+    /// The writer, once it has the fonts for `told`.
+    fn writer(&mut self, told: Option<&Told>) -> Option<&mut Writer> {
+        if let Some(away) = self.away.take_if(|away| away.is_finished()) {
+            self.here = Some(away.join().unwrap_or_default());
+        }
+        let writer = self.here.as_ref()?;
+        if let Some(texts) = told.map(Told::texts) {
+            let all = [&texts.title, &texts.artist, &texts.album].map(String::as_str);
+            if self.ready.as_ref() != Some(&texts) && writer.lacks(&all) {
+                let mut writer = self.here.take()?;
+                self.ready = Some(texts.clone());
+                self.away = Some(thread::spawn(move || {
+                    look_for_fonts(&mut writer, &texts);
+                    writer
+                }));
+                return None;
+            }
+        }
+        self.here.as_mut()
+    }
+}
+
+/// Write `texts` once, in the weights of a face: the fonts found are kept.
+fn look_for_fonts(writer: &mut Writer, texts: &Texts) {
+    let all = [&texts.title, &texts.artist, &texts.album].map(String::as_str);
+    writer.prepare(&all);
+    for (text, weight) in all.into_iter().zip([700, 500, 500]) {
+        let style = Style {
+            size: 20.0,
+            weight,
+            color: color::WHITE,
+            alpha: 1.0,
+            shadow: false,
+        };
+        writer.line(text, style, None);
     }
 }
 

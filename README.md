@@ -94,8 +94,8 @@ scrolled from the right.
 - Tried with the plugin host of OpenRecord and made-up tracks, not yet in the
   application with a real player.
 - The first title in a script Inter does not have waits for the fonts of the
-  system: 0.5 s at most was measured, 1.3 s while the computer was busy. The source
-  keeps its last picture meanwhile.
+  system: 0.5 s at most was measured, 1.3 s while the computer was busy. They are
+  looked for on the side, and the source keeps its last picture meanwhile.
 - Fonts of the system were tried on Windows only.
 
 ## Build

@@ -35,7 +35,7 @@ pub struct Told {
 }
 
 impl Told {
-    fn texts(&self) -> Texts {
+    pub fn texts(&self) -> Texts {
         let title = clean(&self.playing.title);
         Texts {
             // A player that gives no title is named instead.

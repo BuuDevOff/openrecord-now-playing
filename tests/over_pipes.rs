@@ -167,9 +167,28 @@ fn a_whole_conversation() {
     host.play("Two", 7_500_000, &[]);
     let shown = host.settle(None, 7_500_000);
     assert_ne!(on_the_cover(&shown), [200, 30, 40, 255]);
+    // A script Inter does not have: OpenRecord is answered while the fonts are
+    // looked for, then the title comes.
+    host.play("見本の朝", 9_600_000, &art([20, 90, 200]));
+    let start = std::time::Instant::now();
+    let mut now = 9_600_000;
+    loop {
+        let asked = std::time::Instant::now();
+        let shown = host.draw(None, now);
+        assert!(
+            asked.elapsed().as_millis() < 1000,
+            "too long without an answer"
+        );
+        if shown.is_some_and(|shown| on_the_cover(&shown) == [20, 90, 200, 255]) {
+            break;
+        }
+        assert!(start.elapsed().as_secs() < 60, "the title never came");
+        now += 5_000;
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
     // Damaged: as if there were none.
-    host.play("Three", 10_000_000, b"\x89PNG and nothing more");
-    host.settle(None, 10_000_000);
+    host.play("Three", 90_000_000, b"\x89PNG and nothing more");
+    host.settle(None, 90_000_000);
 
     // Another source, with its own settings, drawn from what plays already.
     let settings = BTreeMap::from([("template".to_owned(), "bar".to_owned())]);
@@ -177,7 +196,7 @@ fn a_whole_conversation() {
         picture: 4,
         settings,
     });
-    let (width, height, _) = host.settle(Some(4), 13_000_000);
+    let (width, height, _) = host.settle(Some(4), 95_000_000);
     assert_eq!((width, height), (1280, 96));
     host.send(&HostMessage::EndPicture { picture: 4 });
 

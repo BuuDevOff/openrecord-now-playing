@@ -72,18 +72,23 @@ impl Writer {
         }
     }
 
+    /// Whether `texts` have a character Inter does not.
+    pub fn lacks(&self, texts: &[&str]) -> bool {
+        let missing =
+            |c: char| !c.is_whitespace() && !is_unseen(c) && self.inter.glyph_index(c).is_none();
+        texts.iter().flat_map(|text| text.chars()).any(missing)
+    }
+
     /// Get ready for `texts`, those of one track: the fonts of the system are
     /// looked for once Inter lacks a character, and the shape of Chinese
     /// characters follows the language the texts are in.
     pub fn prepare(&mut self, texts: &[&str]) {
         // The glyphs of the track before are not needed any more.
         self.glyphs = SwashCache::new();
-        let all = || texts.iter().flat_map(|text| text.chars());
-        let missing =
-            |c: char| !c.is_whitespace() && !is_unseen(c) && self.inter.glyph_index(c).is_none();
-        if !all().any(missing) {
+        if !self.lacks(texts) {
             return;
         }
+        let all = || texts.iter().flat_map(|text| text.chars());
         let locale = if all().any(|c| matches!(c, '\u{3040}'..='\u{30ff}')) {
             "ja".to_owned()
         } else if all().any(|c| matches!(c, '\u{ac00}'..='\u{d7af}')) {
