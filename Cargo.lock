@@ -836,6 +836,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openrecord-application"
 version = "1.0.0-beta.1"
+source = "git+https://github.com/BuuDevOff/OpenRecord#9eedce1dbec4aea0adade446e1f1e958b74a8462"
 dependencies = [
  "async-trait",
  "bytes",
@@ -850,6 +851,7 @@ dependencies = [
 [[package]]
 name = "openrecord-domain"
 version = "1.0.0-beta.1"
+source = "git+https://github.com/BuuDevOff/OpenRecord#9eedce1dbec4aea0adade446e1f1e958b74a8462"
 dependencies = [
  "openrecord-media-core",
  "thiserror 1.0.69",
@@ -858,6 +860,7 @@ dependencies = [
 [[package]]
 name = "openrecord-media-core"
 version = "1.0.0-beta.1"
+source = "git+https://github.com/BuuDevOff/OpenRecord#9eedce1dbec4aea0adade446e1f1e958b74a8462"
 dependencies = [
  "thiserror 1.0.69",
 ]
@@ -865,6 +868,7 @@ dependencies = [
 [[package]]
 name = "openrecord-plugin-kit"
 version = "1.0.0-beta.1"
+source = "git+https://github.com/BuuDevOff/OpenRecord#9eedce1dbec4aea0adade446e1f1e958b74a8462"
 dependencies = [
  "serde",
  "serde_json",
@@ -874,6 +878,7 @@ dependencies = [
 [[package]]
 name = "openrecord-plugins"
 version = "1.0.0-beta.1"
+source = "git+https://github.com/BuuDevOff/OpenRecord#9eedce1dbec4aea0adade446e1f1e958b74a8462"
 dependencies = [
  "async-trait",
  "openrecord-application",
