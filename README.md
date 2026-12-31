@@ -20,7 +20,7 @@ User guide: [English](docs/guide.md), [français](docs/guide.fr.md).
 
 ## Install
 
-You need a version of OpenRecord with host API 0.1.4.
+Needs an OpenRecord version after 1.0.0-beta.1 (host API 0.1.4).
 
 ```sh
 or plugin add https://github.com/BuuDevOff/openrecord-now-playing
@@ -64,7 +64,8 @@ second (`cargo run --release --example measure`):
 | Vinyl | 720 x 220 | 0.04 ms | 0.06 ms | 0.7 ms | 7.1 ms |
 | Vinyl that turns | 720 x 220 | 0.36 ms | 0.46 ms | 1.2 ms | 9.6 ms |
 
-Each is the mean for one picture that is drawn, apart from the last column, one
+The computer was building other programs meanwhile; a second run gave up to twice
+these times. Each is the mean for one picture that is drawn, apart from the last column, one
 picture. A card that plays for 20 seconds gave 55 pictures out of 1200 asked for
 and took 0.55 % of one core, its pipe included. The program used 9.7 MiB of memory
 with one track, and 13 MiB after 100 tracks and titles in Japanese, Korean, Arabic
