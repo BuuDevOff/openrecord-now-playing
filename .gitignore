@@ -1,0 +1,5 @@
+target/
+package/
+dist/
+*.seed
+*.orplugin

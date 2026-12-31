@@ -1,0 +1,44 @@
+[package]
+name = "now-playing"
+version = "1.0.0"
+edition = "2021"
+# What the kit needs: the version OpenRecord is built with.
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/BuuDevOff/openrecord-now-playing"
+description = "An OpenRecord plugin that shows the music the computer plays."
+publish = false
+
+[dependencies]
+openrecord-plugin-kit = { git = "https://github.com/BuuDevOff/OpenRecord" }
+# Shapes the texts, right to left too, and finds a font of the system for the
+# characters Inter does not have.
+cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash", "fontconfig"] }
+# Fills the shapes.
+tiny-skia = "0.12"
+# Read the picture of the album.
+png = "0.18"
+zune-jpeg = "0.5"
+zune-core = "0.5"
+# Which characters Inter has, and the language of the system: both are already
+# in the build through cosmic-text.
+ttf-parser = "0.25"
+sys-locale = "0.3"
+
+[dev-dependencies]
+serde_json = "1"
+# OpenRecord's plugin host, to try the plugin as a user has it.
+openrecord-application = { git = "https://github.com/BuuDevOff/OpenRecord" }
+openrecord-domain = { git = "https://github.com/BuuDevOff/OpenRecord" }
+openrecord-media-core = { git = "https://github.com/BuuDevOff/OpenRecord" }
+openrecord-plugins = { git = "https://github.com/BuuDevOff/OpenRecord" }
+
+[profile.dev]
+debug = 0
+# The pictures are drawn on the processor: without this the tests crawl.
+opt-level = 1
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
