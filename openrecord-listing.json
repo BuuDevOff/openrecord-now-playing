@@ -24,7 +24,7 @@
   "contact": "contact@openrecord.studio",
   "file": "now-playing.orplugin",
   "category": "widget",
-  "tags": ["music", "now playing", "song", "overlay", "vinyl"],
+  "tags": ["music", "now-playing", "song", "overlay", "vinyl"],
   "details": "Add the source to a scene: it shows what your music player or your browser plays.\n\n- Six templates: compact card, wide bar, big cover, text only, vinyl, vinyl that turns\n- Colors taken from the cover, dark, light, or yours\n- Text size, width, round corners, background opacity\n- Long titles scroll or are cut\n- Goes away when the music is paused or stopped, after the time you set\n- Shows only the players you choose\n\nOpenRecord asks your system what plays. The plugin does not go on the network and keeps nothing. A player that does not tell your system what it plays cannot be shown.",
   "local_details": {
     "fr-FR": "Ajoutez la source à une scène : elle affiche ce que joue votre lecteur de musique ou votre navigateur.\n\n- Six modèles : carte compacte, bandeau large, grande pochette, texte seul, vinyle, vinyle qui tourne\n- Couleurs tirées de la pochette, sombres, claires, ou les vôtres\n- Taille du texte, largeur, coins arrondis, opacité du fond\n- Les titres longs défilent ou sont coupés\n- Disparaît quand la musique est en pause ou à l'arrêt, après le temps choisi\n- N'affiche que les lecteurs que vous choisissez\n\nOpenRecord demande à votre système ce qui est joué. Le plugin ne va pas sur le réseau et ne garde rien. Un lecteur qui ne dit pas à votre système ce qu'il joue ne peut pas être affiché."
